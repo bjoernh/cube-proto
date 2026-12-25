@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::event::PowerState;
 use crate::input::ControllerInfo;
-use crate::status::PauseCauses;
+use crate::status::{BatteryStatus, PauseCauses};
 
 /// `result` body of a `subscribe` OK response.
 ///
@@ -102,6 +102,9 @@ pub struct BrightnessSnapshot {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PowerSnapshot {
     pub state: PowerState,
+    /// Battery state; omitted on a cube without a (readable) battery.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub battery: Option<BatteryStatus>,
 }
 
 /// `input_bindings` snapshot section (cube-gamepad "Tier 2"): the connected

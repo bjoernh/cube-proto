@@ -78,6 +78,8 @@ fn status_report_roundtrips_every_field() {
         },
         per_app,
         compositor: cube_proto::CompositorStatus::default(),
+        battery: None,
+        battery_detail: None,
     };
 
     let v = serde_json::to_value(&report).unwrap();

@@ -45,6 +45,8 @@ fn sample_report() -> StatusReport {
         },
         per_app: BTreeMap::new(),
         compositor: CompositorStatus::default(),
+        battery: None,
+        battery_detail: None,
     }
 }
 

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::input::BindingScope;
-use crate::status::PauseCauses;
+use crate::status::{BatteryStatus, PauseCauses};
 use crate::value::ParamValue;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -420,6 +420,17 @@ pub enum Event {
     #[serde(rename = "power.state")]
     PowerState {
         state: PowerState,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        event_seq: Option<u64>,
+    },
+
+    /// The battery's level, state or health changed (a new time estimate alone
+    /// is not sent). Belongs to the `power` subscription class. `battery` is omitted
+    /// when the battery is gone or can no longer be read.
+    #[serde(rename = "power.battery")]
+    PowerBattery {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        battery: Option<BatteryStatus>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         event_seq: Option<u64>,
     },
