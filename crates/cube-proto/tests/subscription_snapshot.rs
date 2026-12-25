@@ -625,6 +625,7 @@ fn snapshot_omits_unsubscribed_sections() {
         brightness: Some(cube_proto::BrightnessSnapshot { value: 128 }),
         power: Some(cube_proto::PowerSnapshot {
             state: PowerState::Blanked,
+            battery: None,
         }),
         input_bindings: None,
         input_capture: None,
@@ -750,11 +751,10 @@ fn pause_causes_roundtrips() {
 }
 
 #[test]
-fn protocol_version_bumped_to_1_2() {
-    // the admin protocol version is
-    // bumped so clients (and the companion gateway's hard gate) can
-    // feature-detect the subscription surface.
+fn protocol_version_is_1_3() {
+    // Clients feature-detect additions by the minor: 2 is the subscription
+    // surface, 3 the battery.
     assert_eq!(cube_proto::PROTOCOL_MAJOR, 1);
-    assert_eq!(cube_proto::PROTOCOL_MINOR, 2);
-    assert_eq!(cube_proto::PROTOCOL_VERSION, "1.2");
+    assert_eq!(cube_proto::PROTOCOL_MINOR, 3);
+    assert_eq!(cube_proto::PROTOCOL_VERSION, "1.3");
 }

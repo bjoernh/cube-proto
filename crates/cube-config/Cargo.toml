@@ -1,6 +1,6 @@
 [package]
 name = "cube-config"
-version = "0.2.0"
+version = "0.3.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -16,7 +16,7 @@ categories = ["config", "parser-implementations"]
 workspace = true
 
 [dependencies]
-cube-proto = { path = "../cube-proto", version = "0.2.0" }
+cube-proto = { path = "../cube-proto", version = "0.3.0" }
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 toml_edit = "0.22"

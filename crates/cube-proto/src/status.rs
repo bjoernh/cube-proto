@@ -26,6 +26,127 @@ pub struct StatusReport {
     /// (v6) status payload without this key still deserializes.
     #[serde(default)]
     pub compositor: CompositorStatus,
+    /// Battery state; omitted on a cube without a (readable) battery.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub battery: Option<BatteryStatus>,
+    /// Detailed battery readings; omitted when there are none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub battery_detail: Option<BatteryDetailStatus>,
+}
+
+/// Battery state, as reported by `status`, the `power` snapshot section and the
+/// `power.battery` event. Readings that only matter on a details page are in
+/// [`BatteryDetailStatus`].
+///
+/// Everything but `percent` depends on what the battery's hardware can measure.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct BatteryStatus {
+    /// Charge level, `0..=100`.
+    pub percent: u8,
+    /// What the battery is doing; `unknown` when the hardware cannot tell.
+    #[serde(default)]
+    pub state: BatteryState,
+    /// Condition reported by the battery's protection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub health: Option<BatteryHealth>,
+    /// Estimated seconds until empty, while discharging.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_to_empty_s: Option<u32>,
+    /// Estimated seconds until full, while charging.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_to_full_s: Option<u32>,
+}
+
+impl BatteryStatus {
+    /// A battery of which only the charge level is known.
+    #[must_use]
+    pub fn new(percent: u8) -> Self {
+        Self {
+            percent,
+            ..Self::default()
+        }
+    }
+}
+
+/// What the battery is doing.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum BatteryState {
+    Charging,
+    Discharging,
+    /// External power is present, but the battery is not being charged.
+    NotCharging,
+    Full,
+    /// The hardware cannot tell, or a value this build does not recognize.
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+
+/// Condition of the battery.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum BatteryHealth {
+    Good,
+    /// Too hot to charge or discharge.
+    Overheat,
+    /// Too cold to charge or discharge.
+    Cold,
+    Overcurrent,
+    Overvoltage,
+    Undervoltage,
+    /// Any other fault.
+    Failure,
+    /// A value this build does not recognize.
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+
+/// Detailed battery readings, reported by `status` only: they change with every
+/// measurement, so they are never pushed as events. Each is omitted when the
+/// hardware does not measure it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct BatteryDetailStatus {
+    /// Voltage of the whole pack, in millivolts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voltage_mv: Option<u32>,
+    /// Current in milliamperes; positive while charging, negative while
+    /// discharging.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_ma: Option<i32>,
+    /// Temperature in degrees Celsius.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub temperature_c: Option<i16>,
+    /// Remaining full-charge capacity in percent of the design capacity (wear).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub capacity_health_percent: Option<u8>,
+    /// Number of charge cycles so far.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cycle_count: Option<u32>,
+    /// The cells in series, starting at the pack's negative end.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cells: Vec<BatteryCellStatus>,
+}
+
+/// One cell (or parallel group) of the battery.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct BatteryCellStatus {
+    /// Cell voltage in millivolts.
+    pub voltage_mv: u32,
+}
+
+impl BatteryCellStatus {
+    /// A cell with the given voltage.
+    #[must_use]
+    pub fn new(voltage_mv: u32) -> Self {
+        Self { voltage_mv }
+    }
 }
 
 /// `compositor:` section.

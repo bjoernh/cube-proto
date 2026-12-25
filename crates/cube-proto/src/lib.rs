@@ -33,6 +33,7 @@ pub use request::{
 };
 pub use response::{Response, ResponseBody};
 pub use status::{
+    BatteryCellStatus, BatteryDetailStatus, BatteryHealth, BatteryState, BatteryStatus,
     CompositorStatus, CubedStatus, DisplayStatus, FramesDropped, OverlayStatus, PauseCauses,
     PerAppStatus, StatusReport,
 };
@@ -53,23 +54,26 @@ pub const MAX_MESSAGE_BYTES: usize = 65_536;
 /// remain compatible and need no changes.
 pub const PROTOCOL_MAJOR: u32 = 1;
 
-/// Control-protocol minor version for the v6 surface.
+/// Control-protocol minor version.
 ///
 /// Minor `1` marked the addition of `focus.lost`, `focus.gained`,
 /// `power.blank`, `power.wake`, and the residency model. Minor `2` marks the
 /// event-subscription surface (the extended `subscribe`/
 /// `unsubscribe`, the `subscriptions` verb, the new event payloads, and the
-/// `SubscribeResult`/`Snapshot` response model). A client (e.g. `cubekit` or
-/// the companion gateway's hard gate) detects the surface by reading `cubed`'s
+/// `SubscribeResult`/`Snapshot` response model). Minor `3` adds the battery
+/// (`status`, the `power` snapshot section and the `power.battery` event).
+///
+/// Minors are additive. A client detects a surface by reading `cubed`'s
 /// advertised [`PROTOCOL_VERSION`] from the `hello` OK response
-/// ([`HelloResult`]) and checking `minor >= PROTOCOL_MINOR`.
-pub const PROTOCOL_MINOR: u32 = 2;
+/// ([`HelloResult`]) and checking the minor against the one that introduced what
+/// it needs, not against this constant, which moves on with every addition.
+pub const PROTOCOL_MINOR: u32 = 3;
 
 /// Full protocol version string advertised by `cubed` in the `hello` OK
 /// response (`"<major>.<minor>"`). Not to be confused with the app/manifest
 /// `version` field (semver `"2.0.0"` in the worked example) — that
 /// is an unrelated per-app version, not the control-protocol version.
-pub const PROTOCOL_VERSION: &str = "1.2";
+pub const PROTOCOL_VERSION: &str = "1.3";
 
 /// Expected payload size for a single remote frame.
 pub const REMOTE_FRAME_PAYLOAD_BYTES: usize = 49_152;
