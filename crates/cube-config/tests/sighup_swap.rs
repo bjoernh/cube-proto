@@ -52,6 +52,7 @@ fn make_cfg(refresh_hz: u32) -> SystemConfig {
         },
         power: PowerConfig {
             idle_blank_after_sec: 0,
+            low_battery_warn_percent: vec![10, 5],
         },
         apps: AppsConfig::default(),
         debug: cube_config::DebugConfig::default(),

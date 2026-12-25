@@ -512,3 +512,34 @@ max_players = 4",
     assert_eq!(cfg.input.device_deny, vec!["054c:05c4"]);
     assert_eq!(cfg.input.max_players, 4);
 }
+
+/// Load the full fixture with `line` added to its `[power]` section.
+fn system_with_power_line(
+    line: &str,
+) -> Result<cube_config::SystemConfig, cube_config::ConfigError> {
+    let body = include_str!("fixtures/system_full.toml");
+    let p = write(&body.replacen("[power]", &format!("[power]\n{line}"), 1));
+    load_system(&p).map(|(cfg, _)| cfg)
+}
+
+#[test]
+fn low_battery_warn_percent_defaults_when_absent() {
+    let cfg = system_with_power_line("").expect("must parse");
+    assert_eq!(cfg.power.low_battery_warn_percent, [10, 5]);
+}
+
+#[test]
+fn low_battery_warn_percent_is_configurable() {
+    let cfg = system_with_power_line("low_battery_warn_percent = [30, 15, 5]").expect("must parse");
+    assert_eq!(cfg.power.low_battery_warn_percent, [30, 15, 5]);
+    let cfg = system_with_power_line("low_battery_warn_percent = []").expect("must parse");
+    assert!(cfg.power.low_battery_warn_percent.is_empty());
+}
+
+#[test]
+fn low_battery_warn_percent_rejects_impossible_levels() {
+    for bad in ["[0]", "[10, 101]", "[300]"] {
+        let line = format!("low_battery_warn_percent = {bad}");
+        assert!(system_with_power_line(&line).is_err(), "{bad}");
+    }
+}

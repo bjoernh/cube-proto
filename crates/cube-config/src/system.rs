@@ -213,6 +213,22 @@ pub struct TransitionsConfig {
 pub struct PowerConfig {
     /// Seconds of inactivity before blanking. `0` means disabled.
     pub idle_blank_after_sec: u32,
+    /// Charge levels in percent that each trigger one low-battery warning on
+    /// the panels, e.g. `[10, 5]` (the default). Each must be within `1..=100`;
+    /// an empty list disables the warning.
+    #[serde(default = "default_low_battery_warn_percent")]
+    pub low_battery_warn_percent: Vec<u8>,
+}
+
+/// serde default for [`PowerConfig::low_battery_warn_percent`].
+fn default_low_battery_warn_percent() -> Vec<u8> {
+    PowerConfig::DEFAULT_LOW_BATTERY_WARN_PERCENT.to_vec()
+}
+
+impl PowerConfig {
+    /// Default low-battery warning levels when `low_battery_warn_percent` is
+    /// absent.
+    pub const DEFAULT_LOW_BATTERY_WARN_PERCENT: &'static [u8] = &[10, 5];
 }
 
 /// `[apps]` section.
@@ -284,6 +300,20 @@ pub fn load_system(path: &Path) -> Result<(SystemConfig, ValidationReport), Conf
         return Err(ConfigError::Parse {
             path: path.to_owned(),
             message: "[apps] max_resident must be at least 1 (got 0)".to_owned(),
+        });
+    }
+
+    if let Some(level) = cfg
+        .power
+        .low_battery_warn_percent
+        .iter()
+        .find(|level| !(1..=100).contains(*level))
+    {
+        return Err(ConfigError::Parse {
+            path: path.to_owned(),
+            message: format!(
+                "[power] low_battery_warn_percent must be within 1..=100 (got {level})"
+            ),
         });
     }
 
